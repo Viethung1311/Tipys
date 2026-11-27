@@ -5,7 +5,14 @@ import '../styles/modal.css';
 import { useRef } from 'react';
 
 /** The viewport centers content; animation only moves the inner panel. */
-export default function Modal({ title, description, children, onClose, className = '' }) {
+export default function Modal({
+  title,
+  description,
+  children,
+  onClose,
+  className = '',
+  audioOwner,
+}) {
   const viewportStyle = useDialogViewport(true);
   const returnFocus = useRef(document.activeElement);
   const heading = (
@@ -25,6 +32,7 @@ export default function Modal({ title, description, children, onClose, className
         <Dialog.Overlay className="overlay" />
         <div className="dialog-viewport" style={viewportStyle}>
           <Dialog.Content
+            data-game-audio={audioOwner}
             className={['modal', onClose && 'modal--closable', className].filter(Boolean).join(' ')}
             onEscapeKeyDown={(e) => {
               if (!onClose) e.preventDefault();

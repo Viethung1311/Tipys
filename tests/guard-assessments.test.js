@@ -25,6 +25,7 @@ const selected = [
 ];
 const selection = () => ({
   ...guardAssessmentDefaults(),
+  confirmationMode: 'auto',
   ids: selected,
   order: 'sequential',
   passScore: 10,

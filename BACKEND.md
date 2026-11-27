@@ -290,3 +290,7 @@ Migration 20261119141302_assessment_auto_finish.sql thêm biên nhận start the
 - Kiểm thử: `node --test tests/guard-assessments.test.js`, `node scripts/check-guard-assessments.mjs` (SQL thử cô lập), hồi quy `node scripts/check-assessment-autosave.mjs`.
 
 Migration áp dụng tại Supabase tipy-stem (pjzsszjcymcfyamycidx): `20261121115350_guard_assessments.sql`. Không thêm bảng, không thay đổi dữ liệu học sinh hoặc sao.
+
+### Local 27/11/2026 — guard confirmation/IME
+
+JSON games.config v3 nhận confirmationMode auto|enter (thiếu mặc định enter khi dựng lượt chơi tự do), lưu bằng save_game và quyền Admin hiện có; không cần schema/migration. selection.guard giữ lựa chọn riêng; server tạo section.config.inputRulesVersion=2. Lượt cũ replay inputRulesVersion=1; biên nhận kiểu 3 áp dụng sửa nhập từ tick đó trở đi, không viết lại prefix cũ. Bằng chứng Enter kiểu 2 được backend tái dựng để tính độ chính xác theo số xác nhận. Các bảng, RPC, RLS, lịch, số lượt, idempotency và thưởng giữ nguyên. Chưa áp dụng cấu hình hoặc migration lên Supabase trong bản local này.

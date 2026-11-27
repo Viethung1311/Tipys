@@ -109,7 +109,89 @@ export function clearGuardInput(s, feedback = 'empty') {
   s.inputTargetId = null;
   s.inputFeedback = feedback;
 }
-export function guardInput(s, value, { composing = false, repeat = false } = {}) {
+export function guardInput(s, value, { composing = false, repeat = false, confirm = false } = {}) {
+  if (s.config.inputRulesVersion === 1) return legacyGuardInput(s, value, { composing, repeat });
+  if (s.status !== 'playing' || repeat) return false;
+  const next = String(value ?? '').slice(0, 80);
+  if (
+    !composing &&
+    s.lastSubmission?.value === next &&
+    s.lastSubmission.at === s.time &&
+    s.input === ''
+  )
+    return false;
+  const wasComposing = s.composing;
+  s.composing = composing;
+  if (!confirm && next === s.input && !wasComposing && !composing) return false;
+  s.input = next;
+  if (composing) {
+    s.inputFeedback = 'composing';
+    return false;
+  }
+  if (s.config.confirmationMode === 'enter') {
+    s.inputTargetId = null;
+    s.inputFeedback = next ? 'ready' : 'empty';
+    if (!confirm || !next) return false;
+    const target = s.targets
+      .filter(
+        (t) =>
+          t.state === 'falling' &&
+          t.y + s.config.meteorSize * 0.8 >= 0 &&
+          guardText(t.key) === guardText(next),
+      )
+      .sort((a, b) => distance(a, s.config.ship) - distance(b, s.config.ship) || a.id - b.id)[0];
+    s.presses++;
+    if (!target) {
+      s.inputFeedback = 'wrong';
+      s.events.push('wrong');
+      return false;
+    }
+    s.hits++;
+    launchTarget(s, target);
+    s.lastSubmission = { value: next, at: s.time };
+    clearGuardInput(s, 'fired');
+    return true;
+  }
+  let target = s.targets.find((t) => t.id === s.inputTargetId && t.state === 'falling');
+  if (!target && next) {
+    target = s.targets
+      .filter(
+        (t) =>
+          t.state === 'falling' &&
+          t.y + s.config.meteorSize * 0.8 >= 0 &&
+          guardFold(t.key).startsWith(guardFold(next)),
+      )
+      .sort((a, b) => Number(guardText(b.key).startsWith(guardText(next))) - Number(guardText(a.key).startsWith(guardText(next))) || distance(a, s.config.ship) - distance(b, s.config.ship) || a.id - b.id)[0];
+    if (target) s.inputTargetId = target.id;
+  }
+  if (composing) {
+    s.inputFeedback = 'composing';
+    return false;
+  }
+  let common = 0;
+  const previous = [...s.committedInput],
+    current = [...next];
+  while (
+    common < previous.length &&
+    common < current.length &&
+    previous[common] === current[common]
+  )
+    common++;
+  const added = current.length > previous.length ? current.length - common : 0;
+  s.presses += added;
+  const exactPrefix = target && guardText(target.key).startsWith(guardText(next));
+  if (exactPrefix) s.hits += added;
+  s.committedInput = next;
+  s.inputFeedback = !next ? 'empty' : exactPrefix ? 'correct' : 'wrong';
+  if (target && matchesTarget(guardText(next), guardText(target.key))) {
+    launchTarget(s, target);
+    s.lastSubmission = { value: next, at: s.time };
+    clearGuardInput(s, 'fired');
+    return true;
+  }
+  return false;
+}
+function legacyGuardInput(s, value, { composing = false, repeat = false } = {}) {
   if (s.status !== 'playing' || repeat) return false;
   const next = String(value ?? '')
     .normalize('NFC')
@@ -175,12 +257,18 @@ function finish(s, status) {
 function resolve(s, t, shot) {
   if (!['falling', 'targeted'].includes(t.state)) return;
   t.state = shot ? 'destroyed' : 'collided';
-  if (s.inputTargetId === t.id) clearGuardInput(s, 'lost-target');
+  if (s.inputTargetId === t.id) {
+    if (s.composing && s.config.inputRulesVersion !== 1) s.inputTargetId = null;
+    else clearGuardInput(s, 'lost-target');
+  }
   s.resolved++;
   if (shot) {
     s.destroyed++;
     s.score += s.config.points;
+    const previousEnergy = s.energy;
     s.energy = Math.min(s.config.energyMax, s.energy + 1);
+    if (s.energy > previousEnergy) s.events.push('energy');
+    if (s.energy === s.config.energyMax && previousEnergy < s.energy) s.events.push('shield_ready');
     s.effects.push({
       x: t.x,
       y: t.y,
@@ -198,6 +286,7 @@ function resolve(s, t, shot) {
       s.lives--;
       s.hurtAt = s.time;
       s.events.push('damage');
+      if (s.lives === 1) s.events.push('low_hp');
     }
     s.protectedUntil = s.time + s.config.protectionSeconds;
     if (s.lives <= 0) finish(s, 'lost');
@@ -213,6 +302,7 @@ export function guardTick(s, seconds) {
   s.time += dt;
   if (s.restUntil !== null && s.time >= s.restUntil) {
     s.wave++;
+    s.events.push('wave' + s.wave);
     s.spawned = 0;
     s.spriteTime = 0;
     s.restUntil = null;

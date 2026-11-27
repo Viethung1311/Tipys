@@ -6,6 +6,7 @@ import CompletionScreen, {
   assessmentCompleted,
 } from '../../components/CompletionScreen.jsx';
 import { ART as GUARD_ART } from '../keyboard-guard/art.js';
+import { GUARD_AUDIO } from '../keyboard-guard/audio.js';
 import { api } from '../../game/backend.js';
 import TipyButton from '../../components/TipyButton.jsx';
 import Modal from '../../components/Modal.jsx';
@@ -97,7 +98,9 @@ export default function AssessmentsPage({
         sessionStorage.setItem(claim, '1');
       } catch {}
       setCelebrate(true);
-      sound?.('record');
+      if (row.results?.some((r) => r.type === 'guard'))
+        sound?.('guardAssessmentPass', GUARD_AUDIO.record);
+      else sound?.('record');
     }
     setDetail((old) =>
       old
@@ -380,6 +383,7 @@ export default function AssessmentsPage({
           />
         ) : immersive && detail?.attempt?.submitted_at ? (
           <CompletionScreen
+            onActionSound={detail.attempt.results.some(r=>r.type==='guard') ? ()=>sound?.('guardResultClick',GUARD_AUDIO.click) : undefined}
             title={
               !assessmentSucceeded(detail.attempt) && assessmentCompleted(detail.attempt)
                 ? 'Hoàn thành'
@@ -689,7 +693,7 @@ function AssessmentRunner({
     };
   }, [part, initial, lesson, session, savePart]);
   return (
-    <section className="assessment-runner" data-version={version} data-part-active={Boolean(part)}>
+    <section className="assessment-runner" data-game-audio={part?.type==='guard'?'guard':undefined} data-version={version} data-part-active={Boolean(part)}>
       <header className="assessment-run-header">
         <TipyButton
           variant="back"

@@ -321,3 +321,7 @@ Các thông số sprite, nền, hurt và bố cục dọc đã duyệt ở phầ
 Kế thừa form, ContentPicker, TipyButton, AssessmentSummary, trang kết quả và PlaySurface hiện có; không suy thêm token từ Figma. Người tạo chọn nội dung theo mã gốc, lọc chủ đề/tìm kiếm và xem/bỏ danh sách đã chọn. Form riêng hiển thị 1–3 đợt, số mục tiêu, tốc độ, khoảng sinh, FPS, thứ tự/lặp và hai ngưỡng điểm. Lỗi cấu hình chặn lưu tại trình duyệt và backend. Xem thử ghi rõ không tính lượt/kết quả.
 
 Khi học sinh vào bài, engine dùng nội dung/cấu hình snapshot; không có Settings Admin hoặc màn chọn chế độ tự do. Kết quả chỉ xuất hiện sau xác nhận backend, điểm guard dùng đơn vị điểm riêng; chi tiết có độ chính xác và số thiên thạch phá được. Giữ Quay lại bên trái, Làm lại bên phải theo số lượt/lịch còn hiệu lực. Phần chưa lưu hiển thị trạng thái và Thử lại bằng luồng chung.
+
+### Cách xác nhận từ Vệ binh — bản local 27/11/2026 (W)
+
+Tái sử dụng select của GuardSettings/GuardAssessmentEditor: nhãn Cách xác nhận từ, hai giá trị Tự động bắn khi gõ đúng và Nhấn Enter để kiểm tra và bắn (mặc định lượt mới). Không đổi font/token hoặc suy thông số Figma mới. Ô nhập tiếng Việt giữ nguyên giá trị, caret/selection và composition; Enter-mode trung tính khi đang soạn, hướng dẫn Nhấn Enter để kiểm tra và bắn, chỉ báo Chưa đúng sau xác nhận sai. Settings chỉ Admin, thay đổi từ lượt tiếp theo; phần làm bài dùng lựa chọn trong snapshot.

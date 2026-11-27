@@ -1,4 +1,4 @@
-// Original, synthesized sounds: no audio downloads, trackers or external assets.
+// Synthesized defaults; optional same-origin samples share the existing effects gain/mute.
 export const AUDIO_DEFAULTS = {
   effectsEnabled: true,
   effectsVolume: 0.55,
@@ -47,7 +47,16 @@ export const SOUNDS = {
 };
 
 export class GameAudio {
-  constructor(createContext = () => new (window.AudioContext || window.webkitAudioContext)()) {
+  constructor(
+    createContext = () => new (window.AudioContext || window.webkitAudioContext)(),
+    samples = {},
+    options = {},
+  ) {
+    this.samples = { ...samples };
+    this.options = options;
+    this.buffers = {};
+    this.sampleLoads = {};
+    this.sampleBindings = {};
     this.createContext = createContext;
     this.preferences = { ...AUDIO_DEFAULTS };
     this.groups = [];
@@ -69,6 +78,23 @@ export class GameAudio {
         this.configure(this.preferences);
       }
       const resumed = this.context.resume();
+      for (const [kind, sample] of Object.entries(this.samples)) {
+        if (this.sampleBindings[kind] === sample.src) continue;
+        this.sampleBindings[kind] = sample.src;
+        this.sampleLoads[sample.src] ??= fetch(sample.src)
+          .then((r) => {
+            if (!r.ok) throw Error('Audio unavailable');
+            return r.arrayBuffer();
+          })
+          .then((bytes) => this.context.decodeAudioData(bytes))
+          .catch(() => {});
+        this.sampleLoads[sample.src].then((buffer) => {
+          if (buffer && !this.destroyed) {
+            this.buffers[kind] = buffer;
+            this.syncLoop();
+          }
+        });
+      }
       Promise.resolve(resumed)
         .then(() => this.syncMusic())
         .catch(() => {});
@@ -95,6 +121,7 @@ export class GameAudio {
       if (!this.preferences.effectsEnabled || !this.preferences.effectsVolume) this.stopEffects();
     }
     this.syncMusic();
+    this.syncLoop();
   }
 
   voice(note, destination, voices) {
@@ -137,16 +164,32 @@ export class GameAudio {
     voices.clear();
   }
 
-  play(kind) {
+  play(kind, sample) {
+    if (sample && !this.destroyed) {
+      this.samples[kind] = sample;
+      this.unlock();
+      if (!this.buffers[kind]) {
+        this.sampleLoads[sample.src]?.then(() => this.play(kind));
+        return;
+      }
+    }
     if (
       this.destroyed ||
       !this.context ||
       this.context.state !== 'running' ||
       !this.preferences.effectsEnabled ||
       !this.preferences.effectsVolume ||
-      !SOUNDS[kind]
+      (!SOUNDS[kind] && !this.samples[kind])
     )
       return;
+    if (this.samples[kind] && !this.buffers[kind] && this.sampleLoads[this.samples[kind].src]) {
+      const pending = this.sampleLoads[this.samples[kind].src];
+      pending.then((buffer) => {
+        if (buffer) this.play(kind);
+        else if (this.samples[kind].fallback) this.play(this.samples[kind].fallback);
+      });
+      return;
+    }
     const now = this.context.currentTime;
     this.groups = this.groups.filter((group) => group.until > now);
     // Limit rapid input sounds as well as the total overlapping sound groups.
@@ -158,7 +201,27 @@ export class GameAudio {
     if (['finish', 'record', 'start'].includes(kind)) this.stopEffects();
     if (this.groups.length >= 4) this.stopVoices(this.groups.shift().voices);
     const voices = new Set();
-    const notes = SOUNDS[kind];
+    const buffer = this.buffers[kind];
+    if (buffer) {
+      const oscillator = this.context.createBufferSource(),
+        envelope = this.context.createGain();
+      oscillator.buffer = buffer;
+      envelope.gain.setValueAtTime(this.samples[kind].volume ?? 1, now);
+      oscillator.connect(envelope);
+      envelope.connect(this.effectsGain);
+      const voice = { oscillator, envelope };
+      voices.add(voice);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        envelope.disconnect();
+        voices.delete(voice);
+      };
+      oscillator.start(now);
+      this.groups.push({ voices, until: now + buffer.duration });
+      return;
+    }
+    const notes = SOUNDS[kind] || SOUNDS[this.samples[kind]?.fallback];
+    if (!notes) return;
     for (const note of notes) this.voice(note, this.effectsGain, voices);
     this.groups.push({
       voices,
@@ -174,11 +237,66 @@ export class GameAudio {
   setActive(active) {
     this.active = active;
     this.syncMusic();
+    this.syncLoop();
+  }
+
+  setLoop(kind) {
+    this.loopKind = kind;
+    this.syncLoop();
+  }
+  syncLoop() {
+    const shouldPlay =
+      !this.destroyed &&
+      this.active &&
+      this.preferences.effectsEnabled &&
+      this.preferences.effectsVolume > 0 &&
+      this.context?.state === 'running';
+    const kind = shouldPlay ? this.loopKind : null;
+    if (this.loopVoice?.kind === kind) return;
+    if (this.loopVoice) {
+      this.loopVoice.source.stop();
+      this.loopVoice.source.disconnect();
+      this.loopVoice.gain.disconnect();
+      this.loopVoice = null;
+    }
+    const buffer = this.buffers[kind];
+    if (!kind || !buffer) return;
+    const source = this.context.createBufferSource(),
+      gain = this.context.createGain();
+    let loopBuffer = this.loopBuffers?.[kind] || buffer;
+    if (!this.loopBuffers?.[kind]) {
+      // Blend tail into head once; the loop boundary follows adjacent source samples.
+      const fade = Math.min(Math.round(buffer.sampleRate * 0.08), Math.floor(buffer.length / 4));
+      const joined = this.context.createBuffer(
+        buffer.numberOfChannels,
+        buffer.length - fade,
+        buffer.sampleRate,
+      );
+      for (let c = 0; c < buffer.numberOfChannels; c++) {
+        const input = buffer.getChannelData(c),
+          output = joined.getChannelData(c);
+        output.set(input.subarray(fade, buffer.length - fade));
+        for (let i = 0; i < fade; i++)
+          output[buffer.length - 2 * fade + i] =
+            input[buffer.length - fade + i] * (1 - i / fade) + input[i] * (i / fade);
+      }
+      this.loopBuffers ??= {};
+      this.loopBuffers[kind] = joined;
+      loopBuffer = joined;
+    }
+    source.buffer = loopBuffer;
+    source.loop = true;
+    gain.gain.setValueAtTime(this.samples[kind].volume, this.context.currentTime);
+    source.connect(gain);
+    gain.connect(this.effectsGain);
+    source.start();
+    this.loopVoice = { kind, source, gain };
   }
 
   syncMusic() {
     const shouldPlay =
       !this.destroyed &&
+      this.options.generatedMusic !== false &&
       this.active &&
       this.preferences.musicEnabled &&
       this.preferences.musicVolume > 0 &&

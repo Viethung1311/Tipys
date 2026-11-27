@@ -16,6 +16,7 @@ export const GUARD_LIMITS = {
 };
 export const defaultGuardSettings = () => ({
   version: 3,
+  confirmationMode: 'enter',
   shipPercent: 80,
   meteorPercent: 80,
   stages: Object.fromEntries(
@@ -45,6 +46,7 @@ export function validGuardSettings(s) {
     v <= max;
   return (
     s?.version === 3 &&
+    (s.confirmationMode === undefined || ['auto', 'enter'].includes(s.confirmationMode)) &&
     within(s.shipPercent, GUARD_LIMITS.shipPercent) &&
     within(s.meteorPercent, GUARD_LIMITS.meteorPercent) &&
     [1, 2, 3].every((i) => {
@@ -122,6 +124,8 @@ export function guardLevel(settings = loadGuardSettings(), stage = 1) {
     meteorRatio = s.meteorPercent / 80;
   return {
     ...GUARD_LEVEL,
+    confirmationMode: s.confirmationMode ?? 'enter',
+    inputRulesVersion: 2,
     stage,
     ship: {
       ...GUARD_LEVEL.ship,

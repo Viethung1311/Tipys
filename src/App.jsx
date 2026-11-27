@@ -94,7 +94,7 @@ export default function App() {
   }, []);
   const [audioOpen, setAudioOpen] = useState(false),
     [accountOpen, setAccountOpen] = useState(false),
-    [gamePlaying, setGamePlaying] = useState(false);
+    [gamePlaying, setGamePlayingState] = useState(false);
   const canClassroom = Boolean(
     user && (['admin', 'teacher'].includes(user.role) || classes.some((c) => !c.archived_at)),
   );
@@ -181,8 +181,14 @@ export default function App() {
                   : `/#${next}`,
     );
   };
+  const [guardPlaying, setGuardPlaying] = useState(false);
+  const setGamePlaying = useCallback((playing, owner) => {
+    setGamePlayingState(playing);
+    setGuardPlaying(playing && owner === 'guard');
+  }, []);
   const { preferences, setPreferences, play } = useGameAudio(
-    ['game', 'quest', 'guard', 'tests', 'classroom'].includes(screen) &&
+    !guardPlaying &&
+      ['game', 'quest', 'guard', 'tests', 'classroom'].includes(screen) &&
       gamePlaying &&
       !audioOpen &&
       !accountOpen &&

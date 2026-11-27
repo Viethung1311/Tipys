@@ -151,7 +151,7 @@ cùng tâm/scale. Chờ toàn bộ Image.decode() trước Chơi, không timer r
 
 Browser báo reduced motion sẽ thấy **Chơi có hiệu ứng bay** hoặc **Chơi ít chuyển
 động**. Có bật/tắt bay trong Tạm dừng; nhấp nháy trang trí vẫn theo reduced motion.
-Âm thanh tổng hợp `useGameAudio` giữ cài đặt hiện có. Không có audio đọc từ riêng.
+`useGameAudio` giữ nguyên cài đặt âm lượng/tắt tiếng và các âm tổng hợp khác. Hurt dùng sample local trong `public/guard-audio`, đi qua cùng effects gain.
 Không tuyên bố đây là màn Figma đã xác minh; theo yêu cầu/phác thảo và tài nguyên.
 
 ## Kiểm tra
@@ -172,3 +172,19 @@ Trong Lớp học → Kiểm tra → Tạo mới, chọn **Thêm Vệ binh bàn 
 `assessment.js` tạo snapshot/cấu hình bài, seed theo mã lượt và bằng chứng delta nhập + tick cố định. Backend `assessmentResult` tái dựng bằng cùng engine, không tin điểm/HP/tổng phá do browser gửi. `AssessmentsPage` dùng session chung để giữ bản thiết bị, tự lưu kết thúc và retry cùng requestId; lịch 30 giây bằng chứng chỉ dành cho bài có giờ đóng. Không gọi API mỗi phím, không thưởng sao luyện tập và không đụng quy tắc mở khóa thư viện tự do.
 
 Migration `20261121115350_guard_assessments.sql` dùng bảng assessment hiện có, mở ba phần và nhãn game trong danh sách. Kiểm thử bằng `node scripts/check-guard-assessments.mjs` (database cô lập).
+
+### Duyệt hurt local 27/11/2026
+
+Mặc định `audio.js` → guardHurt → ship_hurt_a.wav (220 ms), phối nguồn CC0 impactSoft_medium_002 + phaserDown2, fade 40 ms. B (240 ms): impactGeneric_light_001 + phaseJump3; C (260 ms): impactWood_light_000 + pepSound2. Nguồn/giấy phép giữ trong public/guard-audio/SOURCES.json và licenses. Chủ dự án đã duyệt ứng viên A làm mặc định local; B/C giữ để so sánh, chưa triển khai.
+
+Hurt nhận event damage của engine, không dựa vào render/effect HP; shield/protected không phát. HP cuối phát finish rồi hurt trong cùng frame để finish không cắt mất hurt; không timer trễ. Sample chỉ fetch/decode một lần sau tương tác, dùng cùng effects gain và mức 0,8; tải lỗi trở về missed. Các âm khác giữ nguyên. Kiểm tra `node scripts/check-guard-hurt.mjs`; nghe so sánh http://127.0.0.1:4212/?sound=ship_hurt, game http://127.0.0.1:4208/dev/keyboard-guard.
+
+### Bản local Enter + Telex + âm thanh (27/11/2026)
+
+Mặc định mới của cấu hình game là confirmationMode=enter; Admin đổi trong Settings, Lưu qua cơ chế config v3 hiện có, áp dụng lượt sau. Bài kiểm tra lưu lựa chọn riêng trong selection.guard/config snapshot. Nội dung gõ lấy nguyên từ input, không tự Telex hoặc chuẩn hóa làm đổi con trỏ; NFC/case-fold chỉ ở so sánh. Enter tính presses/hits theo lần xác nhận; sai không trừ HP, ô trống/Enter repeat không tính. Backspace/Delete/selection/arrows để input/IME xử lý. Composition không khóa mục tiêu hoặc chấm; Enter chốt composition không đồng thời bắn.
+
+inputRulesVersion=2 cho lượt mới. Bài cũ không có version được replay theo luật cũ; biên nhận sự kiện 3 nâng phần nhập tiếp theo, giữ nguyên prefix bằng chứng/điểm đã ghi và cách xác nhận cũ. Không thay đổi definition hoặc giới hạn lượt. Bằng chứng kiểu 0=input, 1=composing, 2=Enter, 3=nâng bản sửa IME; backend replay cùng engine.
+
+Toàn bộ cue CC0 hợp lệ dùng audio-catalog.json, cùng gain/mute. Một loop duy nhất cho đợt hiện tại, dừng khi pause/end/unmount, đổi đợt không nhân đôi; đuôi/đầu buffer blend 80 ms. Không dùng bốn nhãn nhạc nền MP3 chưa xác minh giấy phép. Âm kết quả bài kiểm tra chỉ phát sau backend xác nhận, không phát thắng lúc engine vừa dừng.
+
+Kiểm tra: scripts/check-guard-input.mjs (mô phỏng composition và native browser editing), check-guard-settings-audio.mjs (Admin fixture, snapshot, ba đợt, 1 loop, 0 synth cũ), check-guard-hurt.mjs, check-guard-assessments.mjs. Windows Vietnamese Telex thật qua phím vật lý/Sky trên Brave đã kiểm tra đủ tám từ ở cả hai chế độ; nhật ký QA riêng ở test-results/guard-input/real-*.json. Không dùng type_text/fill để khẳng định Telex thật. Chrome headless dùng cho hồi quy, chưa kiểm tra Safari/điện thoại thật. Chỉ local, chưa push/deploy hoặc cập nhật database.

@@ -54,6 +54,17 @@ export default function GuardAssessmentEditor({ value, onChange, disabled, onPen
         <fieldset disabled={disabled}>
           <legend>Vệ binh bàn phím · Cấu hình riêng của bài</legend>
           <label>
+            Cách xác nhận từ
+            <select
+              aria-label="Cách xác nhận từ trong bài kiểm tra"
+              value={value.confirmationMode ?? 'enter'}
+              onChange={(e) => update('confirmationMode', e.target.value)}
+            >
+              <option value="auto">Tự động bắn khi gõ đúng</option>
+              <option value="enter">Nhấn Enter để kiểm tra và bắn</option>
+            </select>
+          </label>
+          <label>
             Số đợt
             <select
               aria-label="Số đợt"

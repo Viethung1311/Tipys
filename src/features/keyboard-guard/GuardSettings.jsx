@@ -20,6 +20,7 @@ export default function GuardSettings({
   localOnly = false,
   game,
   onSaved,
+  onAudio,
 }) {
   const [draft, setDraft] = useState(() =>
       localOnly
@@ -51,6 +52,7 @@ export default function GuardSettings({
         ...saved,
         shipPercent: draft.shipPercent,
         meteorPercent: draft.meteorPercent,
+        confirmationMode: draft.confirmationMode ?? 'enter',
         stages: { ...saved.stages, [stage]: structuredClone(draft.stages[stage]) },
       };
       if (!validGuardSettings(next)) throw new Error('Thông số không nằm trong giới hạn cho phép.');
@@ -72,6 +74,7 @@ export default function GuardSettings({
           ? 'Đã lưu trên trình duyệt này. Áp dụng từ lượt chơi mới.'
           : 'Đã lưu cấu hình dùng chung. Áp dụng từ lượt chơi mới trên mọi thiết bị.',
       );
+      onAudio?.('ui_confirm');
     } catch (e) {
       setError(e.message);
     } finally {
@@ -127,6 +130,17 @@ export default function GuardSettings({
           : 'Cấu hình được lưu dùng chung trên các thiết bị; chỉ Admin được thay đổi.'}{' '}
         Các giá trị chỉ áp dụng từ lượt mới. Kích thước dùng chung cho ba màn.
       </p>
+      <label>
+        Cách xác nhận từ
+        <select
+          aria-label="Cách xác nhận từ"
+          value={draft.confirmationMode ?? 'enter'}
+          onChange={(e) => set('confirmationMode', e.target.value)}
+        >
+          <option value="auto">Tự động bắn khi gõ đúng</option>
+          <option value="enter">Nhấn Enter để kiểm tra và bắn</option>
+        </select>
+      </label>
       <label>
         Màn
         <select aria-label="Màn cấu hình" value={stage} onChange={(e) => setStage(e.target.value)}>
@@ -224,7 +238,13 @@ export default function GuardSettings({
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       <div className="guard-settings-actions">
-        <TipyButton type="submit" icon={Save} loading={busy} disabled={!localOnly && !game}>
+        <TipyButton
+          data-audio-control={onAudio ? '' : undefined}
+          type="submit"
+          icon={Save}
+          loading={busy}
+          disabled={!localOnly && !game}
+        >
           Lưu
         </TipyButton>
         <TipyButton

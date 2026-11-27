@@ -8,6 +8,7 @@ export function guardAssessmentDefaults(settings = defaultGuardSettings()) {
     ids: [],
     order: 'random',
     repeat: true,
+    confirmationMode: settings.confirmationMode ?? 'enter',
     passScore: Math.min(50, maximum),
     goodScore: Math.min(100, maximum),
     waves: settings.stages[1].waves.map((w) => ({ ...w })),
@@ -21,6 +22,8 @@ export function guardAssessmentError(value, items) {
     typeof value.repeat !== 'boolean'
   )
     return 'Chọn thứ tự và quy tắc lặp nội dung.';
+  if (value.confirmationMode !== undefined && !['auto', 'enter'].includes(value.confirmationMode))
+    return 'Chọn cách xác nhận từ hợp lệ.';
   if (!Array.isArray(value.waves) || value.waves.length < 1 || value.waves.length > 3)
     return 'Bài cần từ 1 đến 3 đợt.';
   const within = (n, lo, hi, integer = true) =>
@@ -55,6 +58,7 @@ export function guardAssessmentSection(value, items, settings = defaultGuardSett
   const error = guardAssessmentError(value, items);
   if (error) throw new Error(error);
   const config = guardLevel(settings, 1);
+  config.confirmationMode = value.confirmationMode ?? 'enter';
   config.waves = value.waves.length;
   config.waveSettings = value.waves.map((w) => ({ ...w, speedMultiplier: w.speed / 100 }));
   config.totalTargets = value.waves.reduce((n, w) => n + w.totalTargets, 0);
@@ -103,21 +107,43 @@ export function createGuardAssessment(section, attemptId) {
     topicTitle: i.lessonTitle,
   }));
   return {
-    state: createGuard({ ...section.config, contentQueue: true }, random, words),
+    state: createGuard(
+      {
+        ...section.config,
+        inputRulesVersion:
+          section.config.inputRulesVersion ?? (section.config.confirmationMode ? 2 : 1),
+        contentQueue: true,
+      },
+      random,
+      words,
+    ),
     ticks: 0,
     inputs: [],
   };
 }
 export function guardAssessmentInput(run, value, options = {}) {
   if (run.state.status !== 'playing' || options.repeat || run.inputs.length >= 12000) return;
-  const next = String(value).normalize('NFC').slice(0, 80),
+  const next = String(value).slice(0, 80),
     before = run.state.input;
   let prefix = 0;
   while (prefix < before.length && prefix < next.length && before[prefix] === next[prefix])
     prefix++;
-  if (before === next && run.state.composing === Boolean(options.composing)) return;
-  run.inputs.push([run.ticks, prefix, next.slice(prefix), options.composing ? 1 : 0]);
+  if (!options.confirm && before === next && run.state.composing === Boolean(options.composing))
+    return;
+  run.inputs.push([
+    run.ticks,
+    prefix,
+    next.slice(prefix),
+    options.composing ? 1 : options.confirm ? 2 : 0,
+  ]);
   guardInput(run.state, next, options);
+}
+export function upgradeGuardInput(run) {
+  if (run.state.config.inputRulesVersion !== 1 || ['won','lost'].includes(run.state.status)) return;
+  // Replay old proof unchanged; fix only subsequent typing in an in-progress attempt.
+  run.inputs.push([run.ticks, 0, '', 3]);
+  run.state.config.inputRulesVersion = 2;
+  run.state.inputTargetId = null;
 }
 export function guardAssessmentTick(run) {
   guardTick(run.state, GUARD_STEP);
@@ -156,17 +182,22 @@ export function replayGuardAssessment(section, attemptId, evidence = { ticks: 0,
       prefix > 80 ||
       typeof suffix !== 'string' ||
       suffix.length > 80 ||
-      ![0, 1].includes(composing)
+      ![0, 1, 2, 3].includes(composing)
     )
       invalid();
     while (run.ticks < tick) {
       if (['won', 'lost'].includes(run.state.status)) invalid();
       guardAssessmentTick(run);
     }
+    if (composing === 3) {
+      if (prefix !== 0 || suffix !== '' || run.state.config.inputRulesVersion !== 1 || ['won','lost'].includes(run.state.status)) invalid();
+      upgradeGuardInput(run);
+      continue;
+    }
     if (prefix > run.state.input.length || run.state.status !== 'playing') invalid();
     const next = run.state.input.slice(0, prefix) + suffix;
-    if (next.length > 80 || next !== next.normalize('NFC')) invalid();
-    guardInput(run.state, next, { composing: Boolean(composing) });
+    if (next.length > 80) invalid();
+    guardInput(run.state, next, { composing: composing === 1, confirm: composing === 2 });
     run.inputs.push([...event]);
   }
   while (run.ticks < evidence.ticks) {

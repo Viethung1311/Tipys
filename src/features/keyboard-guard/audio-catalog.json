@@ -1,0 +1,157 @@
+{
+  "music_results": {
+    "src": "/guard-audio/Music/music_results.ogg",
+    "volume": 0.25,
+    "loop": false
+  },
+  "ship_start": {
+    "src": "/guard-audio/Ship/ship_start.ogg",
+    "volume": 0.22,
+    "loop": false
+  },
+  "engine_normal_loop": {
+    "src": "/guard-audio/Ship/engine_normal_loop.ogg",
+    "volume": 0.12,
+    "loop": true
+  },
+  "boost_light_start": {
+    "src": "/guard-audio/Ship/boost_light_start.ogg",
+    "volume": 0.2,
+    "loop": false
+  },
+  "boost_light_loop": {
+    "src": "/guard-audio/Ship/boost_light_loop.ogg",
+    "volume": 0.13,
+    "loop": true
+  },
+  "boost_heavy_start": {
+    "src": "/guard-audio/Ship/boost_heavy_start.ogg",
+    "volume": 0.18,
+    "loop": false
+  },
+  "boost_heavy_loop": {
+    "src": "/guard-audio/Ship/boost_heavy_loop.ogg",
+    "volume": 0.1,
+    "loop": true
+  },
+  "ship_hurt": {
+    "src": "/guard-audio/ship_hurt_a.wav",
+    "volume": 0.22,
+    "loop": false
+  },
+  "laser_shot": {
+    "src": "/guard-audio/Combat/laser_shot.ogg",
+    "volume": 0.22,
+    "loop": false
+  },
+  "meteor_hit": {
+    "src": "/guard-audio/Combat/meteor_hit.ogg",
+    "volume": 0.2,
+    "loop": false
+  },
+  "meteor_break_01": {
+    "src": "/guard-audio/Combat/meteor_break_01.ogg",
+    "volume": 0.23,
+    "loop": false
+  },
+  "meteor_break_02": {
+    "src": "/guard-audio/Combat/meteor_break_02.ogg",
+    "volume": 0.23,
+    "loop": false
+  },
+  "meteor_break_03": {
+    "src": "/guard-audio/Combat/meteor_break_03.ogg",
+    "volume": 0.23,
+    "loop": false
+  },
+  "energy_gain": {
+    "src": "/guard-audio/Power/energy_gain.ogg",
+    "volume": 0.16,
+    "loop": false
+  },
+  "shield_activate": {
+    "src": "/guard-audio/Power/shield_activate.ogg",
+    "volume": 0.15,
+    "loop": false
+  },
+  "shield_block": {
+    "src": "/guard-audio/Power/shield_block.ogg",
+    "volume": 0.22,
+    "loop": false
+  },
+  "shield_break": {
+    "src": "/guard-audio/Power/shield_block.ogg",
+    "volume": 0.22,
+    "loop": false
+  },
+  "low_hp": {
+    "src": "/guard-audio/Power/low_hp.ogg",
+    "volume": 0.18,
+    "loop": false
+  },
+  "countdown_tick": {
+    "src": "/guard-audio/Events/countdown_tick.ogg",
+    "volume": 0.22,
+    "loop": false
+  },
+  "countdown_go": {
+    "src": "/guard-audio/Ship/ship_start.ogg",
+    "volume": 0.22,
+    "loop": false
+  },
+  "wave_clear": {
+    "src": "/guard-audio/Events/wave_clear.ogg",
+    "volume": 0.25,
+    "loop": false
+  },
+  "wave_transition": {
+    "src": "/guard-audio/Ship/boost_light_start.ogg",
+    "volume": 0.18,
+    "loop": false
+  },
+  "victory": {
+    "src": "/guard-audio/Music/music_results.ogg",
+    "volume": 0.25,
+    "loop": false
+  },
+  "game_over": {
+    "src": "/guard-audio/Events/game_over.ogg",
+    "volume": 0.22,
+    "loop": false
+  },
+  "result_star": {
+    "src": "/guard-audio/Power/energy_gain.ogg",
+    "volume": 0.16,
+    "loop": false
+  },
+  "assessment_pass": {
+    "src": "/guard-audio/Music/music_results.ogg",
+    "volume": 0.25,
+    "loop": false
+  },
+  "ui_click": {
+    "src": "/guard-audio/Events/countdown_tick.ogg",
+    "volume": 0.22,
+    "loop": false
+  },
+  "ui_open": {
+    "src": "/guard-audio/UI/ui_open.ogg",
+    "volume": 0.18,
+    "loop": false
+  },
+  "ui_confirm": {
+    "src": "/guard-audio/Power/energy_gain.ogg",
+    "volume": 0.16,
+    "loop": false
+  },
+  "ui_pause": {
+    "src": "/guard-audio/UI/ui_pause.ogg",
+    "volume": 0.18,
+    "loop": false
+  },
+  "ui_resume": {
+    "src": "/guard-audio/UI/ui_pause.ogg",
+    "volume": 0.18,
+    "loop": false
+  }
+}

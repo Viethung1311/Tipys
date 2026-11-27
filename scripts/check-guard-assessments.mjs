@@ -223,6 +223,7 @@ try {
         if (targetBounds && targetBounds.y >= bounds.y + 10) {
           await field.fill('');
           await field.fill(label);
+          await field.press('Enter');
         }
       }
       await page.waitForTimeout(120);
@@ -255,15 +256,13 @@ try {
   if (lastPage && !lastPage.isClosed()) {
     console.log(await lastPage.locator('body').innerText());
     console.log(
-      await lastPage
-        .locator('.overlay,.dialog-viewport')
-        .evaluateAll((es) =>
-          es.map((e) => ({
-            cls: e.className,
-            z: getComputedStyle(e).zIndex,
-            rect: e.getBoundingClientRect().toJSON(),
-          })),
-        ),
+      await lastPage.locator('.overlay,.dialog-viewport').evaluateAll((es) =>
+        es.map((e) => ({
+          cls: e.className,
+          z: getComputedStyle(e).zIndex,
+          rect: e.getBoundingClientRect().toJSON(),
+        })),
+      ),
     );
     await lastPage.screenshot({ path: dir + '/failure.png' });
   }

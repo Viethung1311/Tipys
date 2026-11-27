@@ -1,0 +1,45 @@
+{
+  "default": "ship_hurt_a",
+  "listened": false,
+  "choices": [
+    {
+      "key": "ship_hurt_a",
+      "duration": 0.22,
+      "impact": "impactSoft_medium_002",
+      "electronic": "phaserDown2",
+      "gain": 0.1,
+      "sources": [
+        "Extracted/kenney_impact-sounds/Audio/impactSoft_medium_002.ogg",
+        "Extracted/kenney_digital-audio/Audio/phaserDown2.ogg"
+      ],
+      "selected": "Ship/Hurt/ship_hurt_a.wav",
+      "peak": 0.55
+    },
+    {
+      "key": "ship_hurt_b",
+      "duration": 0.24,
+      "impact": "impactGeneric_light_001",
+      "electronic": "phaseJump3",
+      "gain": 0.08,
+      "sources": [
+        "Extracted/kenney_impact-sounds/Audio/impactGeneric_light_001.ogg",
+        "Extracted/kenney_digital-audio/Audio/phaseJump3.ogg"
+      ],
+      "selected": "Ship/Hurt/ship_hurt_b.wav",
+      "peak": 0.3003140985965729
+    },
+    {
+      "key": "ship_hurt_c",
+      "duration": 0.26,
+      "impact": "impactWood_light_000",
+      "electronic": "pepSound2",
+      "gain": 0.09,
+      "sources": [
+        "Extracted/kenney_impact-sounds/Audio/impactWood_light_000.ogg",
+        "Extracted/kenney_digital-audio/Audio/pepSound2.ogg"
+      ],
+      "selected": "Ship/Hurt/ship_hurt_c.wav",
+      "peak": 0.41051074862480164
+    }
+  ]
+}

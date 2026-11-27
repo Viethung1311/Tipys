@@ -12,6 +12,7 @@ import Modal from '../../components/Modal.jsx';
 import AudioSettings from '../../components/AudioSettings.jsx';
 import CompletionScreen from '../../components/CompletionScreen.jsx';
 import useGameAudio from '../../hooks/useGameAudio.js';
+import { GUARD_AUDIO, GUARD_AUDIO_OPTIONS, playGuardEvents } from './audio.js';
 import Avatar from '../classroom/Avatar.jsx';
 import { GUARD_LEVEL } from './level.js';
 import { createGuard, guardInput, guardTick, guardResult } from './engine.js';
@@ -19,6 +20,7 @@ import { ART, renderGuard } from './render.js';
 import {
   GUARD_STEP,
   replayGuardAssessment,
+  upgradeGuardInput,
   guardAssessmentInput,
   guardAssessmentTick,
   guardEvidence,
@@ -78,7 +80,16 @@ export default function KeyboardGuard({
     [leaving, setLeaving] = useState(false);
   const [result, setResult] = useState(null);
   const [entry, setEntry] = useState({ value: '', feedback: 'empty' });
-  const { preferences, setPreferences, play } = useGameAudio(status === 'playing');
+  const { preferences, setPreferences, play, setLoop } = useGameAudio(
+    status === 'playing',
+    GUARD_AUDIO,
+    GUARD_AUDIO_OPTIONS,
+  );
+  useEffect(() => {
+    setLoop(
+      ['engine_normal_loop', 'boost_light_loop', 'boost_heavy_loop'][Math.min(hud.wave - 1, 2)],
+    );
+  }, [hud.wave, setLoop]);
   const active = status !== 'intro';
   useEffect(() => {
     if (!assessment || artState !== 'ready' || assessmentRun.current) return;
@@ -92,6 +103,7 @@ export default function KeyboardGuard({
       return;
     }
     assessmentRun.current = run;
+    upgradeGuardInput(run);
     engine.current = run.state;
     setRunConfig(run.state.config);
     setStatus(run.state.status);
@@ -109,8 +121,8 @@ export default function KeyboardGuard({
     };
   }, []);
   useEffect(() => {
-    onPlayingChange?.(status === 'playing');
-    return () => onPlayingChange?.(false);
+    onPlayingChange?.(status === 'playing', 'guard');
+    return () => onPlayingChange?.(false, 'guard');
   }, [status, onPlayingChange]);
   useEffect(() => {
     if (!localOnly) return;
@@ -231,17 +243,19 @@ export default function KeyboardGuard({
       if (aliveRef.current) setStarting(false);
     }
   };
-  const pause = () => {
+  const pause = (cue = true) => {
     if (['playing', 'clearing'].includes(engine.current?.status)) {
       engine.current.resumeStatus = engine.current.status;
       engine.current.status = 'paused';
       setStatus('paused');
+      if (cue) play('ui_pause');
     }
   };
   const resume = () => {
     if (engine.current?.status === 'paused') {
       engine.current.status = engine.current.resumeStatus || 'playing';
       setStatus('playing');
+      play('ui_resume');
     }
   };
   const typeWord = (value, options) => {
@@ -298,13 +312,14 @@ export default function KeyboardGuard({
         }
       } else guardTick(s, dt);
       const events = s.events.splice(0);
+      playGuardEvents(events, play, {
+        assessment: Boolean(assessmentRef.current),
+        destroyed: s.destroyed,
+      });
       if (events.includes('lost') || events.includes('won')) {
         if (!assessmentRun.current) setResult(guardResult(s));
         setStatus(s.status);
-        play(s.status === 'won' ? 'record' : 'finish');
-      } else if (events.includes('damage')) play('missed');
-      else if (events.includes('explosion')) play('correct');
-      else if (events.includes('shot')) play('select');
+      }
       const signature = [
         s.score,
         s.lives,
@@ -365,7 +380,7 @@ export default function KeyboardGuard({
   const Surface = assessment ? Fragment : PlaySurface;
   if (!active)
     return (
-      <main className="guard-intro">
+      <main className="guard-intro" data-game-audio="guard">
         <div className="guard-intro-card">
           <span className="guard-eyebrow">
             {localOnly ? 'ZUNIMO · BẢN THỬ TẠI MÁY' : 'ZUNIMO · VỆ BINH KHÔNG GIAN'}
@@ -402,6 +417,7 @@ export default function KeyboardGuard({
             variant="play"
             loading={starting || artState === 'loading'}
             disabled={artState === 'error' || (!localOnly && (!ready || !currentGame?.is_active))}
+            data-audio-control
             onClick={() => start(true)}
           >
             {reduced ? 'Chơi có hiệu ứng bay' : 'Chơi'}
@@ -451,6 +467,7 @@ export default function KeyboardGuard({
       )}
       {result ? (
         <CompletionScreen
+          audioOwner="guard"
           title={result.won ? 'Hoàn thành tốt' : 'Tàu cần nghỉ một chút!'}
           good={result.won}
           celebrate={result.won}
@@ -466,7 +483,7 @@ export default function KeyboardGuard({
           retryLabel="Chơi lại"
         />
       ) : (
-        <section className="guard-game" aria-label="Vệ binh bàn phím">
+        <section className="guard-game" data-game-audio="guard" aria-label="Vệ binh bàn phím">
           <aside className="guard-left" aria-label="Vùng điều khiển">
             {!assessment && (
               <TipyButton
@@ -508,6 +525,7 @@ export default function KeyboardGuard({
                 </div>
                 <div ref={inputLayer} className="guard-input-layer" data-feedback={entry.feedback}>
                   <GuardWordInput
+                    confirmationMode={runConfig.confirmationMode ?? 'auto'}
                     value={entry.value}
                     feedback={entry.feedback}
                     disabled={status !== 'playing'}
@@ -524,7 +542,13 @@ export default function KeyboardGuard({
             <footer className="guard-footer">
               <div className="guard-tools">
                 {!assessment && (
-                  <TipyButton icon={Pause} emphasis="secondary" size="compact" onClick={pause}>
+                  <TipyButton
+                    data-audio-control
+                    icon={Pause}
+                    emphasis="secondary"
+                    size="compact"
+                    onClick={pause}
+                  >
                     Tạm dừng
                   </TipyButton>
                 )}
@@ -546,11 +570,13 @@ export default function KeyboardGuard({
                     icon={Settings}
                     iconOnly
                     aria-label="Cài đặt"
+                    data-audio-control
                     emphasis="secondary"
                     size="compact"
                     onClick={() => {
-                      pause();
+                      pause(false);
                       setSettingsOpen(true);
+                      play('ui_open');
                     }}
                   >
                     Cài đặt
@@ -584,11 +610,12 @@ export default function KeyboardGuard({
       )}
       {status === 'paused' && !externalPaused && !soundOpen && !leaving && !settingsOpen && (
         <Modal
+          audioOwner="guard"
           title="Tàu đang nghỉ"
           description="Thiên thạch và thời gian đều đã dừng."
           onClose={resume}
         >
-          <TipyButton variant="play" onClick={resume}>
+          <TipyButton data-audio-control variant="play" onClick={resume}>
             Tiếp tục
           </TipyButton>
           <TipyButton
@@ -605,6 +632,7 @@ export default function KeyboardGuard({
       )}
       {leaving && (
         <Modal
+          audioOwner="guard"
           title="Rời lượt chơi?"
           description={
             assessment
@@ -629,11 +657,13 @@ export default function KeyboardGuard({
       )}
       {settingsOpen && user?.role === 'admin' && (
         <Modal
+          audioOwner="guard"
           title="Cài đặt Vệ binh bàn phím"
           description="Lượt hiện tại đã tạm dừng. Cấu hình mới áp dụng từ lượt tiếp theo."
           onClose={() => setSettingsOpen(false)}
         >
           <GuardSettings
+            onAudio={play}
             user={user}
             localOnly={localOnly}
             game={currentGame}

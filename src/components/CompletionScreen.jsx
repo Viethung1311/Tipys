@@ -36,9 +36,14 @@ export default function CompletionScreen({
   onNext,
   retryLabel = 'Làm lại',
   busy = false,
+  audioOwner,
+  onActionSound,
 }) {
   return (
     <section
+      data-game-audio={audioOwner}
+      data-audio-control={onActionSound ? '' : undefined}
+      onClickCapture={onActionSound ? e=>{ if(e.target.closest('button:not(:disabled)')) onActionSound(); } : undefined}
       className={`play-result${good && celebrate ? ' play-result--celebrate' : ''}`}
       style={{ '--result-background': `url("${background || ADVENTURE_ART.autumn.src}")` }}
       aria-label="Kết quả lượt chơi"
