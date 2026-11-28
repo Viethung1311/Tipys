@@ -52,6 +52,7 @@ function App() {
               bullets: s.current.bullets.length,
             }),
           ]);
+          return s.current.input;
         }}
       />
       <button

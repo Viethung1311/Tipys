@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Pause, Volume2, Settings } from 'lucide-react';
 import PlaySurface, { enterPlayFullscreen } from '../../components/PlaySurface.jsx';
 import GuardWordInput from './GuardWordInput.jsx';
+import GuardTelexNotice from './GuardTelexNotice.jsx';
 import GuardSettings from './GuardSettings.jsx';
 import { api } from '../../game/backend.js';
 import { guardLevel, validGuardSettings } from './settings.js';
@@ -80,6 +81,7 @@ export default function KeyboardGuard({
     [leaving, setLeaving] = useState(false);
   const [result, setResult] = useState(null);
   const [entry, setEntry] = useState({ value: '', feedback: 'empty' });
+  const [noticeId, setNoticeId] = useState(0);
   const { preferences, setPreferences, play, setLoop } = useGameAudio(
     status === 'playing',
     GUARD_AUDIO,
@@ -106,6 +108,7 @@ export default function KeyboardGuard({
     upgradeGuardInput(run);
     engine.current = run.state;
     setRunConfig(run.state.config);
+    setNoticeId((id) => id + 1);
     setStatus(run.state.status);
     sync();
   }, [assessment, artState]);
@@ -229,6 +232,7 @@ export default function KeyboardGuard({
       setFlightMotion(motion);
       engine.current = createGuard(config);
       setRunConfig(config);
+      setNoticeId((id) => id + 1);
       setSettingsOpen(false);
       setResult(null);
       setLeaving(false);
@@ -265,6 +269,7 @@ export default function KeyboardGuard({
         assessmentRef.current.onChange(guardEvidence(assessmentRun.current));
       } else guardInput(engine.current, value, options);
       syncEntry();
+      return engine.current.input;
     }
   };
   useEffect(() => {
@@ -446,7 +451,7 @@ export default function KeyboardGuard({
           )}
           <p className="guard-motion-note">
             Từ ngắn từ {[...new Set(guardWords(stage).map((word) => word.topicTitle))].join(', ')}.
-            Dùng bộ gõ tiếng Việt của máy để nhập dấu.
+            Telex đã tích hợp trong ô nhập.
           </p>
           <small>Điểm và sao của lượt chơi không cộng vào tài khoản.</small>
           {onBack && (
@@ -503,6 +508,12 @@ export default function KeyboardGuard({
           <div className="guard-center">
             <div className="guard-battle-slot">
               <div className="guard-battle" data-status={status}>
+                {noticeId > 0 && (
+                  <GuardTelexNotice
+                    key={noticeId}
+                    confirmationMode={runConfig.confirmationMode ?? 'auto'}
+                  />
+                )}
                 <div className="guard-meters" aria-live="polite">
                   <img
                     width="768"
@@ -525,6 +536,7 @@ export default function KeyboardGuard({
                 </div>
                 <div ref={inputLayer} className="guard-input-layer" data-feedback={entry.feedback}>
                   <GuardWordInput
+                    key={noticeId}
                     confirmationMode={runConfig.confirmationMode ?? 'auto'}
                     value={entry.value}
                     feedback={entry.feedback}

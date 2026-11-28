@@ -401,3 +401,42 @@
 .guard-input-layer[data-feedback='wrong'] .guard-input-feedback {
   background: #811a12;
 }
+.guard-telex-notice {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: calc(70% - 32px);
+  z-index: 4;
+  padding: 8px;
+  border: 1px solid var(--tipy-border);
+  border-radius: 12px;
+  background: var(--tipy-surface);
+  color: var(--tipy-text);
+  font: 700 clamp(12px, 2cqw, 14px) / 1.3 var(--tipy-font-family);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 180ms ease;
+  animation: guard-notice-enter 180ms ease;
+}
+.guard-telex-notice[data-visible='false'] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 180ms ease,
+    visibility 0s 180ms;
+}
+@keyframes guard-notice-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guard-telex-notice,
+  .guard-telex-notice[data-visible='false'] {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,10 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { attachGuardTelex } from './telex.js';
 const messages = {
-  empty: 'Gõ từ để bắn',
-  correct: 'Tiếp tục gõ…',
   wrong: 'Chưa đúng',
-  composing: 'Đang ghép dấu…',
-  ready: 'Nhấn Enter để kiểm tra và bắn',
   fired: 'Đã bắn!',
   'lost-target': 'Mục tiêu đã qua. Gõ từ khác nhé.',
 };
@@ -15,12 +12,42 @@ export default function GuardWordInput({
   onValue,
   confirmationMode = 'enter',
 }) {
+  const [externalIme, setExternalIme] = useState(false);
+  const [telexReady, setTelexReady] = useState(false);
+  const [telexError, setTelexError] = useState(false);
+  const useTelex = !externalIme && !telexError;
+  const telex = useRef(null);
   const input = useRef(null),
     composing = useRef(false),
     skip = useRef(null),
     cancelled = useRef(false),
     imeEnter = useRef(false),
     committed = useRef(false);
+  useEffect(() => {
+    let alive = true;
+    attachGuardTelex(input.current, () => {
+      if (alive) setExternalIme(true);
+    })
+      .then((handle) => {
+        if (!alive) return handle.destroy();
+        telex.current = handle;
+        setTelexReady(true);
+      })
+      .catch(() => {
+        if (alive) {
+          setTelexError(true);
+          setExternalIme(true);
+        }
+      });
+    return () => {
+      alive = false;
+      telex.current?.destroy();
+      telex.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    telex.current?.setEnabled(useTelex);
+  }, [useTelex, telexReady]);
   useEffect(() => {
     if (feedback === 'lost-target' && composing.current) cancelled.current = true;
   }, [feedback]);
@@ -31,15 +58,16 @@ export default function GuardWordInput({
       committed.current = false;
       imeEnter.current = false;
       skip.current = null;
+      telex.current?.reset();
     }
-  }, [disabled]);
+  }, [disabled, telexReady, useTelex]);
   return (
     <>
       <input
         ref={input}
         aria-label="Gõ từ để bắn"
         value={value}
-        disabled={disabled}
+        disabled={disabled || (useTelex && !telexReady)}
         maxLength={80}
         autoCapitalize="off"
         autoComplete="off"
@@ -76,7 +104,22 @@ export default function GuardWordInput({
           }
           skip.current = null;
           if (!composing.current && !e.nativeEvent.isComposing) committed.current = false;
-          onValue(text, { composing: composing.current || e.nativeEvent.isComposing });
+          if (
+            useTelex &&
+            confirmationMode === 'auto' &&
+            e.nativeEvent.guardTelex?.boundary === ' '
+          ) {
+            // Space commits the current word, but belongs to the answer only if it continues a phrase.
+            if (onValue(text.slice(0, -1), { composing: false }) !== '')
+              onValue(text, { composing: true });
+            return;
+          }
+          onValue(text, {
+            composing:
+              composing.current ||
+              e.nativeEvent.isComposing ||
+              Boolean(e.nativeEvent.guardTelex?.composing ?? useTelex),
+          });
         }}
         onKeyDown={(e) => {
           // Let the native input/IME own all editing, including repeated deletion.
@@ -98,7 +141,9 @@ export default function GuardWordInput({
             return;
           }
           if (e.repeat || imeEnter.current || disabled) return;
+          telex.current?.reset();
           if (confirmationMode === 'enter') onValue(e.currentTarget.value, { confirm: true });
+          else if (useTelex) onValue(e.currentTarget.value, { composing: false });
         }}
         onKeyUp={(e) => {
           if (e.key === 'Enter') {
@@ -114,9 +159,11 @@ export default function GuardWordInput({
           skip.current = null;
         }}
       />
-      <span className="guard-input-feedback" role="status" aria-live="polite">
-        {messages[feedback] || messages.empty}
-      </span>
+      {(telexError || ['wrong', 'fired', 'lost-target'].includes(feedback)) && (
+        <span className="guard-input-feedback" role="status" aria-live="polite">
+          {telexError ? 'Chưa tải được Telex. Em tải lại trang để thử nhé.' : messages[feedback]}
+        </span>
+      )}
     </>
   );
 }

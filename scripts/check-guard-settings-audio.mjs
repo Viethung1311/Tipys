@@ -135,15 +135,18 @@ try {
       );
   }
   await field.fill(word);
-  assert.equal(await page.getByText('Nhấn Enter để kiểm tra và bắn', { exact: true }).count(), 1);
+  assert.equal(await field.inputValue(), word);
   await field.press('Enter');
   await page.getByText('Đã bắn!', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Thoát', exact: true }).click();
   await page.getByRole('button', { name: 'Rời lượt chơi', exact: true }).click();
   await page.getByRole('button', { name: 'Chơi', exact: true }).click();
+  assert.match(await page.locator('.guard-telex-notice').innerText(), /Gõ đúng từ để bắn./);
   for (let i = 0; i < 1500; i++) {
     await page.clock.runFor(100);
     if (await page.locator('.play-result').count()) break;
+    if (i >= 50)
+      assert.equal(await page.locator('.guard-telex-notice').getAttribute('data-visible'), 'false');
     const targets = await page
       .locator('.guard-labels span[data-state=falling]:not([hidden])')
       .evaluateAll((es) =>
@@ -154,7 +157,10 @@ try {
           )
           .map((e) => e.textContent),
       );
-    for (const text of targets) await field.fill(text);
+    for (const text of targets) {
+      await field.fill(text);
+      await field.press('Enter');
+    }
   }
   await page.getByRole('heading', { name: 'Hoàn thành tốt', exact: true }).waitFor();
   await page.waitForFunction(() => window.audioTrace.loops === 0);

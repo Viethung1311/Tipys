@@ -325,3 +325,9 @@ Khi học sinh vào bài, engine dùng nội dung/cấu hình snapshot; không c
 ### Cách xác nhận từ Vệ binh — bản local 27/11/2026 (W)
 
 Tái sử dụng select của GuardSettings/GuardAssessmentEditor: nhãn Cách xác nhận từ, hai giá trị Tự động bắn khi gõ đúng và Nhấn Enter để kiểm tra và bắn (mặc định lượt mới). Không đổi font/token hoặc suy thông số Figma mới. Ô nhập tiếng Việt giữ nguyên giá trị, caret/selection và composition; Enter-mode trung tính khi đang soạn, hướng dẫn Nhấn Enter để kiểm tra và bắn, chỉ báo Chưa đúng sau xác nhận sai. Settings chỉ Admin, thay đổi từ lượt tiếp theo; phần làm bài dùng lựa chọn trong snapshot.
+
+### Telex tích hợp Vệ binh · bản local 28/11/2026 (W)
+
+Ô nhập dùng ViệtTelex Core 1.0.0 (MIT), chỉ gắn vào input của game; Telex mặc định mỗi lượt, không đọc chế độ nhập cũ đã lưu. Không có select ngôn ngữ hoặc hướng dẫn thường trực. Giữ font/token hiện tại và nhường composition từ bộ gõ ngoài. Không suy thêm giá trị Figma. Ô nhập gọn nằm phía trên tàu, không xoay theo tàu; vừa viewport 1440×900, 390×844, 844×390. Enter giữ quy tắc hiện tại; tự động + Telex chờ Space/Enter chốt từ, giữ khoảng trắng trong cụm từ chưa hoàn tất.
+
+Thông báo đầu lượt: “🚀 Gõ tiếng Việt bằng Telex ngay trong game. Tắt UniKey để tránh trùng dấu. Nhấn Enter để bắn!”; tự động thay câu cuối bằng “Gõ đúng từ để bắn.” Hiện đúng một lần mỗi lượt mới, sau 5 giây bắt đầu mờ 180 ms, không lặp khi pause/resume/đổi đợt. Vị trí góc trên trái vùng chiến đấu, chừa cụm HP/energy bên phải; pointer-events none, không đổi focus. Giảm chuyển động tắt animation/transition. Timer được dọn khi rời lượt/chơi lại.
