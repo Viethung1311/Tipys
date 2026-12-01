@@ -7,6 +7,10 @@
 }
 .guard-card-art {
   background: var(--tipy-text) url('/guard-art/space_01.png') center/cover;
+  background-image: image-set(
+    url('/guard-art/space_01.webp') type('image/webp'),
+    url('/guard-art/space_01.png') type('image/png')
+  );
 }
 .guard-card-ship {
   position: absolute;

@@ -40,6 +40,7 @@ try {
     await page.waitForFunction(() => !document.querySelector('.guard-intro .tipy-button').disabled);
     if (reducedMotion === 'reduce') {
       await page.getByRole('button', { name: 'Chơi ít chuyển động', exact: true }).click();
+      await page.getByRole('textbox', { name: 'Gõ từ để bắn' }).waitFor();
       await page.clock.runFor(1000);
       const quiet = await page.evaluate(() => window.motionDraws);
       assert.deepEqual(
@@ -54,7 +55,10 @@ try {
       await page.getByRole('button', { name: 'Tạm dừng', exact: true }).click();
       await page.getByRole('button', { name: 'Bật hiệu ứng bay', exact: true }).click();
       await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
-    } else await primary.click();
+    } else {
+      await primary.click();
+      await page.getByRole('textbox', { name: 'Gõ từ để bắn' }).waitFor();
+    }
     await page.locator('.guard-battle').evaluate((e) => (window.motionArena = e));
     await page.evaluate(() => (window.motionDraws = []));
     await page.clock.runFor(15000);
@@ -87,11 +91,13 @@ try {
     await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
     const target = page.locator('.guard-labels span:not([hidden])[data-state="falling"]').first();
     await page.locator('.guard-input-layer input').fill(await target.textContent());
+    await page.locator('.guard-input-layer input').press('Enter');
     await page.clock.runFor(900);
     assert.ok((await page.locator('.guard-score').innerText()).includes('10'));
     await page.getByRole('button', { name: 'Thoát', exact: true }).click();
     await page.getByRole('button', { name: 'Rời lượt chơi', exact: true }).click();
     await primary.click();
+    await page.getByRole('textbox', { name: 'Gõ từ để bắn' }).waitFor();
     await page.clock.runFor(250);
     await page.screenshot({ path: `test-results/guard-motion-fix/${reducedMotion}.png` });
     assert.equal(

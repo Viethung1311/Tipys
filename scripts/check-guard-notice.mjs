@@ -26,7 +26,10 @@ try {
     await page.getByRole('button', { name: 'Chơi', exact: true }).click({ force: true });
     const field = page.getByRole('textbox', { name: 'Gõ từ để bắn' }),
       notice = page.locator('.guard-telex-notice');
-    await page.waitForFunction(() => !document.querySelector('.guard-input-layer input').disabled);
+    await page.waitForFunction(() => {
+      const input = document.querySelector('.guard-input-layer input');
+      return input && !input.disabled;
+    });
     assert.equal(await page.getByLabel('Ngôn ngữ nhập').count(), 0);
     assert.equal(await page.locator('.guard-input-help').count(), 0);
     assert.match(await notice.innerText(), /Nhấn Enter để bắn!/);
@@ -68,6 +71,7 @@ try {
     await page.getByRole('button', { name: 'Thoát', exact: true }).click({ force: true });
     await page.getByRole('button', { name: 'Rời lượt chơi', exact: true }).click({ force: true });
     await page.getByRole('button', { name: 'Chơi', exact: true }).click({ force: true });
+    await field.waitFor();
     await page.clock.runFor(3000);
     assert.equal(await notice.getAttribute('data-visible'), 'true');
     await page.clock.runFor(2000);

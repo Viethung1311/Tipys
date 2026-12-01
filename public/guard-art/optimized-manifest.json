@@ -1,0 +1,91 @@
+{
+  "encoding": "Seven same-size lossless/exact copies and one 2x intro thumbnail; originals retained",
+  "files": [
+    {
+      "source": "/guard-art/space_01.png",
+      "optimized": "/guard-art/space_01.webp",
+      "sourceBytes": 1035544,
+      "optimizedBytes": 713110,
+      "width": 1024,
+      "height": 1536,
+      "rgbaSha256": "8fef00a794323642b03d9955d65a1e0de3168376974b38ce46c222725bea2505",
+      "sourceSha256": "1259717a7b75879408b38d3f4977178d58d1164df8f43691e090c78b8e81703a",
+      "optimizedSha256": "30fe91d506de6269cc9095bdc7bec06071fa6e8ea7a9f58f109a54d286726c18"
+    },
+    {
+      "source": "/guard-art/space_02.png",
+      "optimized": "/guard-art/space_02.webp",
+      "sourceBytes": 1035514,
+      "optimizedBytes": 711494,
+      "width": 1024,
+      "height": 1536,
+      "rgbaSha256": "9c7461cc6b9be1e0ecdae963570ea3db2d7ffc0ba95ee9ae5a2d717fd07fb119",
+      "sourceSha256": "42922ceb86f4b97001cb7c4fa78b108d8f1a54ee98a62a18c81851896ed81bdd",
+      "optimizedSha256": "a7c75aa3fd20e0b013ffa1d598165fdfb04c03246aec9a72e50ffe280bb7ff0c"
+    },
+    {
+      "source": "/guard-art/space_03.png",
+      "optimized": "/guard-art/space_03.webp",
+      "sourceBytes": 1035652,
+      "optimizedBytes": 713114,
+      "width": 1024,
+      "height": 1536,
+      "rgbaSha256": "3946bb1da00ff1146844b82a948e9c83a5f422f4fbaa5489fa272401604ed166",
+      "sourceSha256": "66862041c1ff0b087f729d244ae68e5efa53ab206fd52db3ab95fff721181e99",
+      "optimizedSha256": "f31be3fb1576df9c4eebeff6174ca802112d773a365913730b8282cd495b9cae"
+    },
+    {
+      "source": "/guard-art/space_04.png",
+      "optimized": "/guard-art/space_04.webp",
+      "sourceBytes": 1035732,
+      "optimizedBytes": 712864,
+      "width": 1024,
+      "height": 1536,
+      "rgbaSha256": "c0cbbaf91ff846795afa88a110383c9ef5f1b2966ea464cb4844a9d61a4e8686",
+      "sourceSha256": "a8f76ea6be164c3fe88d0a5ddaf894a158e9fba917e0129476ccf2ab04c630ac",
+      "optimizedSha256": "88e73f1057355893de3562ab0ab3f3368e87858a0bc1fe78f78f4a33c24d9b3f"
+    },
+    {
+      "source": "/guard-art/shield.png",
+      "optimized": "/guard-art/shield.webp",
+      "sourceBytes": 1293044,
+      "optimizedBytes": 844070,
+      "width": 1536,
+      "height": 1024,
+      "rgbaSha256": "94e0f22d3d6a2327609cd970642cfc8463b007f31fe14678ada4328d2b0f8ade",
+      "sourceSha256": "85ddad31615b66e5d0926dd95e3a7e97bf9be1f9370078e259ee995fdb89dbe5",
+      "optimizedSha256": "61042adf198434704a97439fbfdc5fd6d16cd622491121f775376f0574969360"
+    },
+    {
+      "source": "/guard-art/meteor.png",
+      "optimized": "/guard-art/meteor.webp",
+      "sourceBytes": 968292,
+      "optimizedBytes": 626668,
+      "width": 1536,
+      "height": 1024,
+      "rgbaSha256": "44c3bf3193d870c45250bb588ffe67ed8022c45bddbcca2e70019b9f7a33ad43",
+      "sourceSha256": "bded43d0fd0ddfe9fb7529d9f94a7c6bb30b1a715de84e77db8d9788c0e7d2d7",
+      "optimizedSha256": "c80920a57d2e9b25460f60513eeb3c5a9364d33fbe474bdd225e467f43e7b824"
+    },
+    {
+      "source": "/guard-art/bolt.png",
+      "optimized": "/guard-art/bolt.webp",
+      "sourceBytes": 268034,
+      "optimizedBytes": 136880,
+      "width": 1254,
+      "height": 1254,
+      "rgbaSha256": "860adcc91e179ed75027891489f08d11cfe89c274b98a9b091ecf0fd75e2e4ef",
+      "sourceSha256": "01c9b005ccc900cc5679d1a724bf89ff9ef2201b403cdee0890ef6ba0db5cf89",
+      "optimizedSha256": "517b2cd49ae6719cbfe6068f76c29fb48f4eacc5d76f4674e9352969dbea61b0"
+    }
+  ],
+  "intro": {
+    "source": "/guard-art/ship.png",
+    "optimized": "/guard-art/ship-intro.webp",
+    "sourceBytes": 1130269,
+    "optimizedBytes": 37480,
+    "width": 400,
+    "height": 267,
+    "purpose": "200 CSS px intro illustration at 2x; gameplay frames unchanged"
+  }
+}

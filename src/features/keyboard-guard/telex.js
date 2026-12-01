@@ -1,4 +1,5 @@
-import { createEngine, REPLACE, PASSTHROUGH } from '@viettelex/core';
+import { createEngine, loadModule, REPLACE, PASSTHROUGH } from '@viettelex/core';
+export const prepareGuardTelex = () => loadModule();
 
 // Use syllable rules, without English auto-restore changing the student's answer.
 export const TELEX_OPTIONS = {

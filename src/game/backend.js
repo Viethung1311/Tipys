@@ -24,8 +24,14 @@ export function setApiIdentity(user) {
   }
 }
 if (typeof window !== 'undefined') {
-  window.addEventListener('focus', clearApiCache);
-  document.addEventListener('visibilitychange', clearApiCache);
+  const returning = () => {
+    if (document.hidden) return;
+    // Focus and visibility often arrive together; keep their shared in-flight reads.
+    readCache.clear();
+    readVersion++;
+  };
+  window.addEventListener('focus', returning);
+  document.addEventListener('visibilitychange', returning);
   window.addEventListener('tipy-class-access-changed', clearApiCache);
   window.addEventListener('tipy-points-changed', clearApiCache);
   window.addEventListener('storage', (event) => {

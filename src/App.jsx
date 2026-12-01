@@ -15,7 +15,7 @@ import HomePage from './screens/HomePage.jsx';
 const StudentNotifications = lazy(
   () => import('./features/notifications/StudentNotifications.jsx'),
 );
-import GameLibrary from './screens/GameLibrary.jsx';
+const GameLibrary = lazy(() => import('./screens/GameLibrary.jsx'));
 const KeyboardGuard = lazy(() => import('./features/keyboard-guard/KeyboardGuard.jsx'));
 const KeyboardQuest = lazy(() => import('./features/keyboard-quest/KeyboardQuest.jsx'));
 const TypingSetup = lazy(() => import('./features/typing/TypingSetup.jsx'));

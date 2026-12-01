@@ -149,3 +149,11 @@ server/modules/teachers.js chỉ phục vụ Admin, tái sử dụng identity us
 | Quản lý bài đăng/bài kiểm tra              | Tất cả | Bài của mình, còn trong phạm vi  | Không                            |
 
 Chưa có điểm tặng riêng; không quy đổi sang sao/điểm game. Mọi thông báo tên tác giả/người tặng lấy từ backend, Admin hiển thị Thầy Hùng. Bộ chọn lớp và học sinh không suy quyền bằng tên hoặc metadata từ trình duyệt. Cache đổi tài khoản/thu hồi quyền được xóa; Storage đọc vẫn qua API xác minh.
+
+## Rà soát local 01/12/2026
+
+- `GameLibrary` tải lazy trong Suspense của App; `GuardSettings` chỉ tải khi Admin mở. Telex/WASM tải theo nhu cầu và chuẩn bị xong trước khi lượt mới bắt đầu; tải cấu hình và Telex song song. Khôi phục bài kiểm tra vẫn tôn trọng trạng thái tạm dừng từ giao diện cha.
+- Focus/visibility làm hết hạn response cache nhưng giữ request GET đang chạy để gộp cặp sự kiện quay lại cửa sổ. POST, đổi tài khoản và thay đổi phạm vi truy cập vẫn xóa cache/pending và giữ kiểm tra epoch; không mở cache riêng tư dùng chung hay thay backend/RLS.
+- Ảnh gameplay: bảy bản WebP lossless/exact cùng kích thước trong `public/guard-art`, ánh xạ `optimizedSrc` và dự phòng về `src` PNG. Các PNG gốc giữ nguyên. Tàu trên trang giới thiệu dùng riêng bản 400×267 cho khung 200 CSS px, không dùng ảnh thu nhỏ cho gameplay. Manifest giữ hash và nguồn; `scripts/optimize-guard-art.py` dùng Pillow 12.0.0 trong `.tools/image-codec`, không thêm thư viện runtime website.
+- Kho trò chơi giữ thứ tự/các hành động và trạng thái chưa hỗ trợ. Chỉ bỏ nhãn sẵn sàng lặp, tiêu đề/câu quảng bá trùng và CSS không còn nơi dùng; không thay nội dung học tập/Từ vựng, role hoặc luật sao.
+- Đo cùng Chrome 1440×900, context lạnh, build production và máy chủ HTTP local có API fixture: `node scripts/audit-local-performance.mjs <before|after> <thư-mục-build>`. JSON ở `test-results/local-audit`; gzip tính từ response JS, không phải đo CDN hoặc độ trễ Supabase thật. Browser regression: `scripts/check-local-audit.mjs`, `check-classroom-hub.mjs`, `check-post-composer.mjs`, `check-teacher-roles.mjs`, `check-guard-assessments.mjs`, `check-guard-telex.mjs`, `check-guard-notice.mjs`, `check-guard-settings-audio.mjs`.

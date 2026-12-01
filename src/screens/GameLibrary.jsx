@@ -1,4 +1,4 @@
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Reveal from '../shared/Reveal.jsx';
 import TipyButton from '../components/TipyButton.jsx';
 import { ART } from '../features/keyboard-guard/art.js';
@@ -21,10 +21,6 @@ export default function GameLibrary({ catalog, onChoose, onHome }) {
         <p>Chọn một trò chơi, luyện từng chút và khám phá thêm điều mới!</p>
       </div>
       <section className="games-section" aria-label="Danh sách trò chơi">
-        <div className="section-heading">
-          <h2>Hôm nay, mình chơi gì?</h2>
-          <span className="section-note">Luyện một chút. Giỏi hơn mỗi ngày.</span>
-        </div>
         {games.map((game) => {
           const screen = gameScreen(game),
             engine = GAME_ENGINES[game.engine_code];
@@ -51,7 +47,15 @@ export default function GameLibrary({ catalog, onChoose, onHome }) {
                       height="512"
                     />
                     <svg className="guard-card-meteor" viewBox={ART.meteor.crop.join(' ')}>
-                      <image href={ART.meteor.src} width="1536" height="1024" />
+                      <image
+                        href={ART.meteor.optimizedSrc || ART.meteor.src}
+                        width="1536"
+                        height="1024"
+                        onError={(e) => {
+                          if (e.currentTarget.getAttribute('href') !== ART.meteor.src)
+                            e.currentTarget.setAttribute('href', ART.meteor.src);
+                        }}
+                      />
                     </svg>
                   </div>
                 ) : (
@@ -65,10 +69,12 @@ export default function GameLibrary({ catalog, onChoose, onHome }) {
                   </div>
                 )}
                 <div className="card-copy">
-                  <span className={`tag ${screen ? 'green' : ''}`}>
-                    <i />
-                    {screen ? 'SẴN SÀNG CHƠI' : 'SẮP RA MẮT'}
-                  </span>
+                  {!screen && (
+                    <span className="tag">
+                      <i />
+                      SẮP RA MẮT
+                    </span>
+                  )}
                   <h3>
                     {screen === 'guard' ? (
                       <a
@@ -103,13 +109,6 @@ export default function GameLibrary({ catalog, onChoose, onHome }) {
             <p>Giáo viên đang chuẩn bị trò chơi. Bạn ghé lại sau nhé!</p>
           </section>
         )}
-        <div className="more-games">
-          <Sparkles size={22} />
-          <div>
-            <h3>Thêm trò chơi, thêm khám phá</h3>
-            <p>Những trò chơi mới sẽ xuất hiện ở đây khi được mở.</p>
-          </div>
-        </div>
       </section>
     </main>
   );

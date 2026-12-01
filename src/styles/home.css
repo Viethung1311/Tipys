@@ -175,26 +175,6 @@
 .game-library .game-card {
   margin: 20px 0;
 }
-.more-games {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  border: 1px dashed #d9dec9;
-  border-radius: 18px;
-  padding: 24px;
-  color: #8a987b;
-  margin: 25px 0;
-}
-.more-games h3 {
-  font-size: 16px;
-  color: #6c7e5d;
-  margin: 0 0 7px;
-}
-.more-games p {
-  font-size: 13px;
-  margin: 0;
-  line-height: 1.7;
-}
 .game-library .leaderboard {
   margin-left: 0;
   margin-right: 0;

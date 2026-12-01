@@ -1,9 +1,9 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Pause, Volume2, Settings } from 'lucide-react';
 import PlaySurface, { enterPlayFullscreen } from '../../components/PlaySurface.jsx';
 import GuardWordInput from './GuardWordInput.jsx';
 import GuardTelexNotice from './GuardTelexNotice.jsx';
-import GuardSettings from './GuardSettings.jsx';
+const GuardSettings = lazy(() => import('./GuardSettings.jsx'));
 import { api } from '../../game/backend.js';
 import { guardLevel, validGuardSettings } from './settings.js';
 import { guardWords } from './words.js';
@@ -27,6 +27,8 @@ import {
   guardEvidence,
 } from './assessment.js';
 import './keyboard-guard.css';
+
+const prepareInput = () => import('./telex.js').then((m) => m.prepareGuardTelex()).catch(() => {});
 
 export default function KeyboardGuard({
   localOnly = false,
@@ -95,22 +97,33 @@ export default function KeyboardGuard({
   const active = status !== 'intro';
   useEffect(() => {
     if (!assessment || artState !== 'ready' || assessmentRun.current) return;
-    let run;
-    try {
-      run = replayGuardAssessment(assessment.section, assessment.attemptId, assessment.initial);
-    } catch {
-      setStartError(
-        'Chưa khôi phục được lượt trên thiết bị. Em quay lại danh sách rồi thử tiếp nhé.',
-      );
-      return;
-    }
-    assessmentRun.current = run;
-    upgradeGuardInput(run);
-    engine.current = run.state;
-    setRunConfig(run.state.config);
-    setNoticeId((id) => id + 1);
-    setStatus(run.state.status);
-    sync();
+    let live = true;
+    prepareInput().then(() => {
+      if (!live || assessmentRun.current) return;
+      let run;
+      try {
+        run = replayGuardAssessment(assessment.section, assessment.attemptId, assessment.initial);
+      } catch {
+        setStartError(
+          'Chưa khôi phục được lượt trên thiết bị. Em quay lại danh sách rồi thử tiếp nhé.',
+        );
+        return;
+      }
+      assessmentRun.current = run;
+      upgradeGuardInput(run);
+      engine.current = run.state;
+      if (externalRef.current && ['playing', 'clearing'].includes(run.state.status)) {
+        run.state.resumeStatus = run.state.status;
+        run.state.status = 'paused';
+      }
+      setRunConfig(run.state.config);
+      setNoticeId((id) => id + 1);
+      setStatus(run.state.status);
+      sync();
+    });
+    return () => {
+      live = false;
+    };
   }, [assessment, artState]);
   useEffect(() => {
     if (!assessment) return;
@@ -167,7 +180,7 @@ export default function KeyboardGuard({
   }, []);
   useEffect(() => {
     let alive = true;
-    const load = (src) =>
+    const load = (art) =>
       new Promise((resolve, reject) => {
         const image = new Image();
         image.onload = async () => {
@@ -178,10 +191,13 @@ export default function KeyboardGuard({
             reject(error);
           }
         };
-        image.onerror = reject;
-        image.src = src;
+        image.onerror = () => {
+          if (art.optimizedSrc && image.src.endsWith(art.optimizedSrc)) image.src = art.src;
+          else reject(new Error(`Không tải được ${art.src}`));
+        };
+        image.src = art.optimizedSrc || art.src;
       });
-    Promise.all(Object.entries(ART).map(async ([name, art]) => [name, await load(art.src)]))
+    Promise.all(Object.entries(ART).map(async ([name, art]) => [name, await load(art)]))
       .then((entries) => {
         if (alive) {
           images.current = Object.fromEntries(entries);
@@ -219,10 +235,13 @@ export default function KeyboardGuard({
     setStarting(true);
     setStartError('');
     try {
+      const [, result] = await Promise.all([
+        prepareInput(),
+        localOnly ? null : api('guard_config'),
+      ]);
+      if (!aliveRef.current) return;
       let settings;
       if (!localOnly) {
-        const result = await api('guard_config');
-        if (!aliveRef.current) return;
         if (!validGuardSettings(result.game?.config))
           throw new Error('Cấu hình game chưa sẵn sàng.');
         settings = result.game.config;
@@ -390,7 +409,16 @@ export default function KeyboardGuard({
           <span className="guard-eyebrow">
             {localOnly ? 'ZUNIMO · BẢN THỬ TẠI MÁY' : 'ZUNIMO · VỆ BINH KHÔNG GIAN'}
           </span>
-          <img src="/guard-art/ship.png" alt="Tàu Vệ binh bàn phím" />
+          <img
+            src="/guard-art/ship-intro.webp"
+            width="400"
+            height="267"
+            alt="Tàu Vệ binh bàn phím"
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith('/guard-art/ship.png'))
+                e.currentTarget.src = '/guard-art/ship.png';
+            }}
+          />
           <h1>Vệ binh bàn phím</h1>
           <p>Gõ đủ từ có dấu để bảo vệ tàu!</p>
           <p>
@@ -674,18 +702,20 @@ export default function KeyboardGuard({
           description="Lượt hiện tại đã tạm dừng. Cấu hình mới áp dụng từ lượt tiếp theo."
           onClose={() => setSettingsOpen(false)}
         >
-          <GuardSettings
-            onAudio={play}
-            user={user}
-            localOnly={localOnly}
-            game={currentGame}
-            onSaved={(saved) => {
-              setRemoteGame(saved);
-              onGameSaved?.(saved);
-            }}
-            initialStage={runConfig.stage}
-            initialWave={hud.wave}
-          />
+          <Suspense fallback={<Loading label="Đang mở cài đặt…" />}>
+            <GuardSettings
+              onAudio={play}
+              user={user}
+              localOnly={localOnly}
+              game={currentGame}
+              onSaved={(saved) => {
+                setRemoteGame(saved);
+                onGameSaved?.(saved);
+              }}
+              initialStage={runConfig.stage}
+              initialWave={hud.wave}
+            />
+          </Suspense>
           <TipyButton
             variant="play"
             onClick={() => {

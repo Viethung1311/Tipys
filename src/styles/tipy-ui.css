@@ -182,7 +182,7 @@ body {
 .panel {
   padding: var(--tipy-space-5);
 }
-:is(.learn-scratch, .learn-class, .tip, .how-strip, .more-games, .history-summary) {
+:is(.learn-scratch, .learn-class, .tip, .how-strip, .history-summary) {
   background: var(--tipy-play-soft);
   color: var(--tipy-text);
   border-radius: var(--tipy-input-radius);

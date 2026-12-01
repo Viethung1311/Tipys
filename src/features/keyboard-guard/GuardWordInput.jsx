@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { attachGuardTelex } from './telex.js';
 const messages = {
   wrong: 'Chưa đúng',
   fired: 'Đã bắn!',
@@ -25,9 +24,13 @@ export default function GuardWordInput({
     committed = useRef(false);
   useEffect(() => {
     let alive = true;
-    attachGuardTelex(input.current, () => {
-      if (alive) setExternalIme(true);
-    })
+    const field = input.current;
+    import('./telex.js')
+      .then(({ attachGuardTelex }) =>
+        attachGuardTelex(field, () => {
+          if (alive) setExternalIme(true);
+        }),
+      )
       .then((handle) => {
         if (!alive) return handle.destroy();
         telex.current = handle;

@@ -305,7 +305,6 @@ Chủ dự án đã cho phép áp dụng code và triển khai trong yêu cầu 
 - Khi code đổi chạy `npm run build`, `npm test` và kiểm tra luồng liên quan: `scripts/check-classroom-hub.mjs`, `scripts/check-play-surface.mjs`, `scripts/check-assessment-autosave.mjs`. Script bố cục trước hub/auto-finish không thay nghiệm thu hiện tại. Dùng database/tài khoản thử, không gửi đề/tặng/reset/xóa dữ liệu thật.
 - Tài liệu thuần túy: Prettier hai file, `git diff --check`, kiểm tra đường dẫn/node ID/hex/số liệu/mâu thuẫn. Không bắt buộc build/test gameplay khi runtime không đổi; báo rõ không có kiểm thử giao diện mới.
 
-
 ### Vệ binh bàn phím · tích hợp phát hành 21/11/2026
 
 `/#typing/guard` là game thứ ba ở `/#typing`; thẻ dùng cùng GameLibrary/TipyButton,
@@ -331,3 +330,7 @@ Tái sử dụng select của GuardSettings/GuardAssessmentEditor: nhãn Cách x
 Ô nhập dùng ViệtTelex Core 1.0.0 (MIT), chỉ gắn vào input của game; Telex mặc định mỗi lượt, không đọc chế độ nhập cũ đã lưu. Không có select ngôn ngữ hoặc hướng dẫn thường trực. Giữ font/token hiện tại và nhường composition từ bộ gõ ngoài. Không suy thêm giá trị Figma. Ô nhập gọn nằm phía trên tàu, không xoay theo tàu; vừa viewport 1440×900, 390×844, 844×390. Enter giữ quy tắc hiện tại; tự động + Telex chờ Space/Enter chốt từ, giữ khoảng trắng trong cụm từ chưa hoàn tất.
 
 Thông báo đầu lượt: “🚀 Gõ tiếng Việt bằng Telex ngay trong game. Tắt UniKey để tránh trùng dấu. Nhấn Enter để bắn!”; tự động thay câu cuối bằng “Gõ đúng từ để bắn.” Hiện đúng một lần mỗi lượt mới, sau 5 giây bắt đầu mờ 180 ms, không lặp khi pause/resume/đổi đợt. Vị trí góc trên trái vùng chiến đấu, chừa cụm HP/energy bên phải; pointer-events none, không đổi focus. Giảm chuyển động tắt animation/transition. Timer được dọn khi rời lượt/chơi lại.
+
+### Kho trò chơi — tinh gọn local 01/12/2026 (W)
+
+Giữ tiêu đề trang, mô tả ngắn, ba thẻ theo thứ tự hiện có và nút chơi có nhãn cụ thể. Bỏ tiêu đề mời chọn thứ hai, nhãn Sẵn sàng chơi lặp ở từng thẻ và khối quảng bá trò chơi tương lai lặp ở cuối. Game chưa hỗ trợ vẫn có Sắp ra mắt và nút disabled. Giữ nút Quay lại, link tên Vệ binh, focus bàn phím, nội dung/lượt chơi và bố cục responsive hiện có. Không suy thêm màu/kích thước từ Figma; font, màu và TipyButton không đổi. Bản ảnh nhẹ giữ tỷ lệ; PNG gốc/dự phòng được giữ, sprite gameplay không dùng thumbnail giới thiệu.
